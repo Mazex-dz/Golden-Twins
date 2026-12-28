@@ -54,6 +54,40 @@ export default function App() {
   const [selectedSauce, setSelectedSauce] = useState('mordjene');
   const [selectedToppings, setSelectedToppings] = useState(['moukassirat']);
 
+/* Item detail modal (image → additions → add to cart) */
+const [selectedItem, setSelectedItem] = useState(null);
+const [itemAdditions, setItemAdditions] = useState([]);
+
+const handleItemClick = (item) => {
+  setSelectedItem(item);
+  setItemAdditions([]);
+};
+
+const handleAdditionToggle = (supId) => {
+  setItemAdditions((prev) => {
+    const exists = prev.includes(supId);
+    return exists ? prev.filter((id) => id !== supId) : [...prev, supId];
+  });
+};
+
+const isAdditionActive = (supId) => itemAdditions.includes(supId);
+
+const handleAddFromModal = () => {
+  if (!selectedItem) return;
+  const sups = t.menu.supplements.filter((s) => itemAdditions.includes(s.id));
+  const supsTotal = sups.reduce((sum, s) => sum + s.price, 0);
+  const unitPrice = (selectedItem.price || 0) + supsTotal;
+  addToCart({
+    id: `${selectedItem.id}-modal-${Date.now()}`,
+    name: selectedItem.name,
+    price: unitPrice,
+    image: selectedItem.image,
+    itemSupplements: sups,
+  });
+  setSelectedItem(null);
+  setItemAdditions([]);
+};
+
   useEffect(() => {
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
@@ -632,8 +666,8 @@ export default function App() {
             </div>
           </section>
 
-          {/* Editorial Split Menu: Spotlight Card + Clean Menu List */}
-          <section id="menu" className="border-y border-[#E5A93C]/30 bg-[#F5E9D6]/65 py-24">
+          {/* Crumbl-inspired Menu: clean image grid, click image → additions modal */}
+          <section id="menu" className="border-y border-[#E5A93C]/30 bg-[#F5E9D6]/65 py-24 sm:py-32">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <div className="flex flex-col items-start justify-between gap-6">
                 <div>
@@ -672,230 +706,149 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-12 grid gap-8 lg:grid-cols-12">
-                {/* Left Featured Spotlight Item */}
-                {spotlightItem && (
-                  <div className="lg:col-span-5">
-                    <div className="sticky top-24 rounded-[2rem] bg-gradient-to-b from-[#E5A93C]/40 to-[#B57316]/30 p-1.5 ring-1 ring-[#E5A93C]/60">
-                      <div className="overflow-hidden rounded-[calc(2rem-0.375rem)] bg-[#FFFDF8] p-5">
-                        <div className="relative h-64 overflow-hidden rounded-2xl">
-                          <img
-                            src={spotlightItem.image}
-                            alt={spotlightItem.name}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-[#E5A93C]/50 bg-[#3A1902] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092]">
-                            <Flame className="h-3 w-3 text-[#E5A93C]" strokeWidth={1.8} />
-                            {spotlightItem.badge || (isRtl ? 'مختار' : 'Sélection')}
-                          </span>
-                        </div>
-                        <div className="mt-5">
-                          <h3 className="font-display text-2xl font-bold text-[#3A1902]">
-                            {spotlightItem.name}
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredMenu.map((item) => (
+                  <article
+                    key={item.id}
+                    className="group relative rounded-2xl overflow-hidden border border-[#E5A93C]/30 bg-[#FFFDF8] shadow-sm hover:shadow-[0_20px_40px_rgba(58,25,2,0.10)] transition-all duration-300"
+                    onClick={() => handleItemClick(item)}
+                  >
+                    {/* Item Image */}
+                    <div className="relative h-64 overflow-hidden bg-[#FAF2E3]">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {item.badge && (
+                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
+                          <Flame className="h-3 w-3 text-[#E5A93C]" strokeWidth={1.8} />
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-display text-xl font-bold text-[#3A1902] leading-snug">
+                            {item.name}
                           </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-[#573114]">
-                            {spotlightItem.desc}
+                          <p className="mt-1 text-xs text-[#573114] leading-relaxed">
+                            {item.desc}
                           </p>
-                          <div className="mt-6 flex flex-wrap gap-2.5">
-                            {spotlightItem.nutellaPrice ? (
-                              <>
-                                <button
-                                  onClick={() =>
-                                    addToCart({
-                                      id: `${spotlightItem.id}-simple`,
-                                      name: `${spotlightItem.name} (${t.menu.simpleLabel})`,
-                                      price: spotlightItem.price,
-                                      image: spotlightItem.image,
-                                    })
-                                  }
-                                  className="btn-tactile flex flex-1 items-center justify-between gap-2 rounded-full border-2 border-[#E5A93C]/60 bg-[#FAF2E3] px-4 py-2.5 text-xs font-bold text-[#3A1902] hover:bg-[#F5E9D6]"
-                                >
-                                  <span>{t.menu.simpleLabel}</span>
-                                  <span className="tabular-nums font-extrabold text-[#B57316]">
-                                    {spotlightItem.price} {t.menu.currency}
-                                  </span>
-                                </button>
-                                <button
-                                  onClick={() =>
-                                    addToCart({
-                                      id: `${spotlightItem.id}-nutella`,
-                                      name: `${spotlightItem.name} (${t.menu.nutellaLabel})`,
-                                      price: spotlightItem.nutellaPrice,
-                                      image: spotlightItem.image,
-                                    })
-                                  }
-                                  className="btn-tactile flex flex-1 items-center justify-between gap-2 rounded-full bg-[#3A1902] px-4 py-2.5 text-xs font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C] hover:bg-[#4F2304]"
-                                >
-                                  <span>{t.menu.nutellaLabel}</span>
-                                  <span className="tabular-nums font-extrabold text-[#FCE092]">
-                                    {spotlightItem.nutellaPrice} {t.menu.currency}
-                                  </span>
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                onClick={() => addToCart(spotlightItem)}
-                                className="btn-tactile flex w-full items-center justify-between rounded-full bg-[#3A1902] px-5 py-3 text-xs font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C] hover:bg-[#4F2304]"
-                              >
-                                <span className="flex items-center gap-1.5">
-                                  <Plus className="h-4 w-4 text-[#FCE092]" strokeWidth={1.8} />
-                                  {t.menu.addToCart}
-                                </span>
-                                <span className="tabular-nums font-extrabold text-[#FCE092]">
-                                  {spotlightItem.price
-                                    ? `${spotlightItem.price} ${t.menu.currency}`
-                                    : t.menu.priceOnSite}
-                                </span>
-                              </button>
-                            )}
-                          </div>
+                        </div>
+                        <div className="text-right">
+                          {item.price !== null && item.price !== undefined ? (
+                            <span className="tabular-nums font-extrabold text-[#B57316] text-lg">
+                              {item.price} {t.menu.currency}
+                            </span>
+                          ) : (
+                            <span className="tabular-nums font-extrabold text-[#B57316] text-sm">
+                              {t.menu.priceOnSite}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Item Detail Modal: Additions + Add to Cart */}
+          <AnimatePresence>
+            {selectedItem && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+                onClick={() => setSelectedItem(null)}
+              >
+                <motion.div
+                  initial={{ scale: 0.92, opacity: 0, y: 20 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.92, opacity: 0, y: 20 }}
+                  transition={SPRING_UI}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-md rounded-[2rem] border-2 border-[#E5A93C] bg-[#FFFDF8] p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                >
+                  <button
+                    onClick={() => setSelectedItem(null)}
+                    className="absolute top-4 right-4 rounded-full p-2 text-[#3A1902] hover:bg-[#FAF2E3]"
+                    aria-label="Close"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+
+                  <div className="relative h-56 overflow-hidden rounded-xl bg-[#FAF2E3] mb-6">
+                    <img
+                      src={selectedItem.image}
+                      alt={selectedItem.name}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute bottom-3 left-3 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
+                      {selectedItem.badge || (isRtl ? 'مختار' : 'Sélection')}
+                    </span>
                   </div>
-                )}
 
-                {/* Right Editorial Menu Rows */}
-                <div className="space-y-3.5 lg:col-span-7">
-                  {restMenuItems.map((item) => {
-                    const qty = getItemQty(item.id);
-                    return (
-                      <article
-                        key={item.id}
-                        className="flex flex-col gap-4 rounded-3xl border border-[#E5A93C]/35 bg-[#FFFDF8] p-4 transition-shadow hover:shadow-[0_12px_30px_rgba(58,25,2,0.08)] sm:flex-row sm:items-center"
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-20 w-full shrink-0 rounded-2xl object-cover ring-1 ring-[#E5A93C]/30 sm:w-20"
-                        />
-                        <div className="flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-bold text-[#3A1902] sm:text-base">
-                              {item.name}
-                            </h3>
-                            {item.badge && (
-                              <span className="rounded-md bg-[#E5A93C]/25 px-2 py-0.5 text-[10px] font-bold text-[#7A4918]">
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-[#573114]">{item.desc}</p>
-                        </div>
+                  <h3 className="font-display text-2xl font-bold text-[#3A1902] text-center mb-1">
+                    {selectedItem.name}
+                  </h3>
+                  <div className="mb-6 text-center">
+                    {selectedItem.price !== null && selectedItem.price !== undefined ? (
+                      <span className="tabular-nums font-extrabold text-[#B57316] text-xl">
+                        {selectedItem.price} {t.menu.currency}
+                      </span>
+                    ) : (
+                      <span className="tabular-nums font-extrabold text-[#B57316] text-sm">
+                        {t.menu.priceOnSite}
+                      </span>
+                    )}
+                  </div>
 
-                        <div className="flex flex-wrap items-center gap-2 border-t border-[#E5A93C]/25 pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
-                          {item.nutellaPrice ? (
-                            <>
-                              <button
-                                onClick={() =>
-                                  addToCart({
-                                    id: `${item.id}-simple`,
-                                    name: `${item.name} (${t.menu.simpleLabel})`,
-                                    price: item.price,
-                                    image: item.image,
-                                  })
-                                }
-                                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#E5A93C]/60 bg-[#FAF2E3] px-3 py-1.5 text-xs font-bold text-[#3A1902] hover:bg-[#F5E9D6]"
-                              >
-                                <span className="text-[11px] text-[#573114]">
-                                  {t.menu.simpleLabel}
-                                </span>
-                                <span className="tabular-nums font-extrabold text-[#B57316]">
-                                  {item.price} {t.menu.currency}
-                                </span>
-                                <Plus className="h-3 w-3" strokeWidth={1.8} />
-                              </button>
-                              <button
-                                onClick={() =>
-                                  addToCart({
-                                    id: `${item.id}-nutella`,
-                                    name: `${item.name} (${t.menu.nutellaLabel})`,
-                                    price: item.nutellaPrice,
-                                    image: item.image,
-                                  })
-                                }
-                                className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-[#3A1902] px-3 py-1.5 text-xs font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C]/70 hover:bg-[#4F2304]"
-                              >
-                                <span className="text-[11px] text-[#F5E9D6]">
-                                  {t.menu.nutellaLabel}
-                                </span>
-                                <span className="tabular-nums font-extrabold text-[#FCE092]">
-                                  {item.nutellaPrice} {t.menu.currency}
-                                </span>
-                                <Plus className="h-3 w-3 text-[#FCE092]" strokeWidth={1.8} />
-                              </button>
-                            </>
-                          ) : qty === 0 ? (
-                            <button
-                              onClick={() => addToCart(item)}
-                              className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[#3A1902] px-4 py-2 text-xs font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C]/70 hover:bg-[#4F2304]"
-                            >
-                              <span className="tabular-nums font-extrabold text-[#FCE092]">
-                                {item.price
-                                  ? `${item.price} ${t.menu.currency}`
-                                  : t.menu.priceOnSite}
-                              </span>
-                              <Plus className="h-3.5 w-3.5 text-[#FCE092]" strokeWidth={1.6} />
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-1.5 rounded-full bg-[#FAF2E3] p-1 ring-1 ring-[#E5A93C]/50">
-                              <button
-                                onClick={() => updateQty(item.id, -1)}
-                                className="btn-tactile flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF8] text-[#3A1902]"
-                                aria-label="Decrease quantity"
-                              >
-                                <Minus className="h-3 w-3" strokeWidth={1.8} />
-                              </button>
-                              <span className="tabular-nums w-5 text-center text-xs font-extrabold text-[#3A1902]">
-                                {qty}
-                              </span>
-                              <button
-                                onClick={() => updateQty(item.id, 1)}
-                                className="btn-tactile flex h-7 w-7 items-center justify-center rounded-full bg-[#3A1902] text-[#FCE092]"
-                                aria-label="Increase quantity"
-                              >
-                                <Plus className="h-3 w-3" strokeWidth={1.8} />
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-
-                  {/* Supplements Strip */}
-                  <div className="mt-6 rounded-3xl border-2 border-[#E5A93C]/50 bg-[#FFFDF8] p-5">
-                    <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
-                      <GoldStar className="h-3.5 w-3.5 text-[#E5A93C]" />
-                      {t.menu.supplementsTitle}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
+                  {/* Additions / suppléments */}
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
+                      {isRtl ? 'إضافات' : 'Additions'}
+                    </h4>
+                    <div className="grid gap-2 sm:grid-cols-2">
                       {t.menu.supplements.map((sup) => (
                         <button
                           key={sup.id}
-                          onClick={() =>
-                            addToCart({
-                              id: sup.id,
-                              name: sup.name,
-                              price: sup.price,
-                              image: '/images/crepes.jpg',
-                            })
-                          }
-                          className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[#E5A93C]/50 bg-[#FAF2E3] px-3.5 py-2 text-xs font-bold text-[#3A1902] hover:bg-[#E5A93C]/25"
+                          onClick={() => handleAdditionToggle(sup.id)}
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition-all ${
+                            isAdditionActive(sup.id)
+                              ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] shadow-[0_0_0_3px_rgba(229,169,60,0.2)]'
+                              : 'border-[#E5A93C]/30 bg-[#FAF2E3]/40 text-[#3A1902] hover:border-[#E5A93C]/60'
+                          }`}
                         >
                           <span>{sup.name}</span>
-                          <span className="tabular-nums font-extrabold text-[#B57316]">
+                          <span className="ml-auto tabular-nums text-[#B57316]">
                             +{sup.price} {t.menu.currency}
                           </span>
-                          <Plus className="h-3 w-3 text-[#3A1902]" strokeWidth={1.8} />
+                          {isAdditionActive(sup.id) && (
+                            <Check className="h-3 w-3 text-[#FCE092]" strokeWidth={2.5} />
+                          )}
                         </button>
                       ))}
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </section>
+
+                  <button
+                    onClick={handleAddFromModal}
+                    className="btn-tactile flex w-full items-center justify-center gap-2 rounded-full bg-[#3A1902] px-5 py-3.5 text-sm font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C] hover:bg-[#4F2304]"
+                  >
+                    <Plus className="h-4 w-4 text-[#FCE092]" strokeWidth={1.8} />
+                    <span>{t.menu.addToCart}</span>
+                  </button>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Customizer Atelier in Golden Twins Beige & Gold Palette */}
           <section id="customizer" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
