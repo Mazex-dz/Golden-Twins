@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Toaster, toast } from 'sonner';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import {
   MapPin,
   Clock,
@@ -316,11 +316,24 @@ const handleAddFromModal = () => {
     window.open(`https://wa.me/${BRAND.whatsappNumber}?text=${text}`, '_blank');
   };
 
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
   const CornerArrow = isRtl ? ArrowUpLeft : ArrowUpRight;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#FFFDF8] text-[#240F01]">
+        {/* Smooth Golden Scroll Progress Bar */}
+        <motion.div
+          style={{ scaleX }}
+          className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-[#B57316] via-[#FCE092] to-[#E5A93C] shadow-[0_0_10px_rgba(229,169,60,0.65)]"
+        />
+
         {/* Fixed subtle paper grain overlay */}
         <div className="film-grain pointer-events-none fixed inset-0 z-40 opacity-[0.022]" />
 
@@ -459,16 +472,39 @@ const handleAddFromModal = () => {
             <div className="pointer-events-none absolute -top-24 right-0 h-[560px] w-[560px] rounded-full bg-[#E5A93C]/22 blur-3xl" />
             <div className="pointer-events-none absolute bottom-0 left-0 h-[380px] w-[380px] rounded-full bg-[#3A1902]/6 blur-3xl" />
 
+            {/* Playful Floating Dessert & Star Icons */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+              <span className="animate-float-slow absolute top-28 left-[6%] text-3xl opacity-70 drop-shadow-sm sm:text-4xl">
+                🍓
+              </span>
+              <span className="animate-float-reverse absolute top-36 right-[8%] text-3xl opacity-70 drop-shadow-sm sm:text-4xl">
+                🥞
+              </span>
+              <span className="animate-float-slow absolute bottom-20 left-[12%] text-2xl opacity-65 drop-shadow-sm sm:text-3xl">
+                🍫
+              </span>
+              <span className="animate-float-reverse absolute bottom-24 right-[10%] text-3xl opacity-70 drop-shadow-sm sm:text-4xl">
+                🧇
+              </span>
+              <GoldStar className="animate-float-slow absolute top-44 left-[44%] h-5 w-5 text-[#E5A93C]/60" />
+              <GoldStar className="animate-float-reverse absolute bottom-32 left-[48%] h-4 w-4 text-[#B57316]/50" />
+            </div>
+
             <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
               {/* Left Editorial Copy + Organized Hero Emblem Header */}
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.32, 0.72, 0, 1] }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 className="lg:col-span-6"
               >
                 {/* Organized Brand Crest Header */}
-                <div className="mb-7 flex items-center gap-4 rounded-3xl border border-[#E5A93C]/45 bg-[#FFFDF8]/90 p-3 shadow-[0_10px_28px_rgba(58,25,2,0.08)] sm:inline-flex sm:pe-6">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ ...SPRING_UI, delay: 0.08 }}
+                  className="glass-reflect shine-sweep mb-7 flex items-center gap-4 rounded-3xl border border-[#E5A93C]/45 bg-[#FFFDF8]/90 p-3 sm:inline-flex sm:pe-6"
+                >
                   <img
                     src="/images/logo.jpg"
                     alt="Logo Golden Twins"
@@ -483,43 +519,58 @@ const handleAddFromModal = () => {
                       {isRtl ? 'الأصل في برج منايل' : 'L’Original à Bordj Mnaiel'}
                     </p>
                     <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#7A4918]">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                       <span>{t.hero.openBadge}</span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
 
-                <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-[#3A1902] sm:text-6xl lg:text-[4.1rem]">
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-[#3A1902] sm:text-6xl lg:text-[4.1rem]"
+                >
                   {t.hero.titleLine1}{' '}
                   <span className="bg-gradient-to-r from-[#B57316] via-[#E5A93C] to-[#9A5B13] bg-clip-text italic text-transparent">
                     {t.hero.titleHighlight}
                   </span>{' '}
                   {t.hero.titleLine2}
-                </h1>
+                </motion.h1>
 
-                <p className="mt-6 max-w-lg text-base leading-relaxed text-[#573114] sm:text-lg">
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-6 max-w-lg text-base leading-relaxed text-[#573114] sm:text-lg"
+                >
                   {t.hero.subtitle}
-                </p>
+                </motion.p>
 
-                <div className="mt-9 flex flex-wrap items-center gap-4">
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-9 flex flex-wrap items-center gap-4"
+                >
                   <a
                     href="#menu"
-                    className="btn-tactile group inline-flex items-center gap-3 rounded-full bg-[#3A1902] py-2 ps-6 pe-2 text-sm font-bold text-[#FFFDF8] shadow-[0_14px_32px_rgba(58,25,2,0.28)] ring-2 ring-[#E5A93C]/70"
+                    className="btn-tactile shine-sweep group inline-flex items-center gap-3 rounded-full bg-[#3A1902] py-2 ps-6 pe-2 text-sm font-bold text-[#FFFDF8] shadow-[0_14px_32px_rgba(58,25,2,0.28)] ring-2 ring-[#E5A93C]/70 hover:-translate-y-0.5"
                   >
                     <span>{t.hero.ctaMenu}</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-[#FCE092] to-[#E5A93C] text-[#240F01] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-[#FCE092] to-[#E5A93C] text-[#240F01] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-110 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                       <CornerArrow className="h-4 w-4" strokeWidth={1.8} />
                     </span>
                   </a>
 
                   <a
                     href="#customizer"
-                    className="btn-tactile inline-flex items-center gap-2 rounded-full border-2 border-[#E5A93C]/60 bg-[#FFFDF8] px-6 py-3.5 text-sm font-bold text-[#3A1902] hover:bg-[#F5E9D6]/60"
+                    className="btn-tactile glass-reflect shine-sweep inline-flex items-center gap-2 rounded-full border-2 border-[#E5A93C]/60 bg-[#FFFDF8] px-6 py-3.5 text-sm font-bold text-[#3A1902] hover:-translate-y-0.5 hover:bg-[#F5E9D6]/60"
                   >
                     <Sparkles className="h-4 w-4 text-[#B57316]" strokeWidth={1.6} />
                     <span>{t.hero.ctaCustom}</span>
                   </a>
-                </div>
+                </motion.div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3 text-xs font-bold text-[#3A1902]">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5A93C]/25 px-3.5 py-1.5 text-[#3A1902] ring-1 ring-[#E5A93C]/60">
@@ -752,7 +803,7 @@ const handleAddFromModal = () => {
               </div>
 
               <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredMenu.map((item) => {
+                {filteredMenu.map((item, idx) => {
                   const hasMultipleVariants = item.variants && item.variants.length > 1;
                   const displayPrice =
                     item.startingPrice !== null && item.startingPrice !== undefined
@@ -760,10 +811,16 @@ const handleAddFromModal = () => {
                       : t.menu.priceOnSite;
 
                   return (
-                    <article
+                    <motion.article
                       key={item.id}
+                      initial={{ opacity: 0, y: 22, scale: 0.97 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{ ...SPRING_UI, delay: Math.min(idx * 0.05, 0.25) }}
+                      whileHover={{ y: -6, scale: 1.015 }}
+                      whileTap={{ scale: 0.985 }}
                       onClick={() => handleItemClick(item)}
-                      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#E5A93C]/35 bg-[#FFFDF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(58,25,2,0.12)]"
+                      className="glass-reflect shine-sweep group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#E5A93C]/40 bg-[#FFFDF8] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(58,25,2,0.16)]"
                     >
                       {/* Raw Product Image or Cute Icon */}
                       <div className="relative h-64 overflow-hidden bg-gradient-to-br from-[#FAF2E3] to-[#F5E9D6]">
@@ -826,7 +883,7 @@ const handleAddFromModal = () => {
                           </div>
                         )}
                       </div>
-                    </article>
+                    </motion.article>
                   );
                 })}
               </div>
