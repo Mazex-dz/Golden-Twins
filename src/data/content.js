@@ -293,23 +293,6 @@ export const TRANSLATIONS = {
             { id: 'v-default', name: 'Gaufre Classique', price: 600, nutellaPrice: 750 },
           ],
         },
-        {
-          id: 'boite-bw-gaufre',
-          category: 'waffles',
-          name: 'Boîte Bubble Waffle / Gaufre',
-          desc: 'Format boîte garni au choix au double chocolat ou fruits frais.',
-          image: '/images/bubble-waffle.png',
-          startingPrice: 550,
-          hasNutellaOption: true,
-          variants: [
-            { id: 'v-simple', name: 'Simple Double Chocolat', price: 550, nutellaPrice: 700 },
-            { id: 'v-banane', name: 'Banane', price: 600, nutellaPrice: 750 },
-            { id: 'v-ananas', name: 'Ananas', price: 600, nutellaPrice: 750 },
-            { id: 'v-peche', name: 'Pêche', price: 600, nutellaPrice: 750 },
-            { id: 'v-poire', name: 'Poire', price: 600, nutellaPrice: 750 },
-            { id: 'v-fraise', name: 'Fraise', price: 600, nutellaPrice: 750 },
-          ],
-        },
 
         // 5. Pancakes
         {
@@ -795,23 +778,6 @@ export const TRANSLATIONS = {
           hasNutellaOption: true,
           variants: [
             { id: 'v-default', name: 'وافل كلاسيك', price: 600, nutellaPrice: 750 },
-          ],
-        },
-        {
-          id: 'boite-bw-gaufre',
-          category: 'waffles',
-          name: 'علبة بابل وافل / وافل',
-          desc: 'علبة بابل وافل أو وافل بالفواكه الطازجة.',
-          image: '/images/bubble-waffle.png',
-          startingPrice: 550,
-          hasNutellaOption: true,
-          variants: [
-            { id: 'v-simple', name: 'دبل شوكولا', price: 550, nutellaPrice: 700 },
-            { id: 'v-banane', name: 'موز', price: 600, nutellaPrice: 750 },
-            { id: 'v-ananas', name: 'أناناس', price: 600, nutellaPrice: 750 },
-            { id: 'v-peche', name: 'خوخ', price: 600, nutellaPrice: 750 },
-            { id: 'v-poire', name: 'إجاص', price: 600, nutellaPrice: 750 },
-            { id: 'v-fraise', name: 'فراولة', price: 600, nutellaPrice: 750 },
           ],
         },
 
