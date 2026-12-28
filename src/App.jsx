@@ -574,7 +574,7 @@ const handleAddFromModal = () => {
                   <div className="hidden md:block">
                     <div className="absolute -bottom-6 -left-6 w-52 -rotate-2 rounded-3xl border-2 border-[#E5A93C]/50 bg-[#FFFDF8] p-2 shadow-[0_20px_44px_rgba(58,25,2,0.18)] transition-transform duration-500 hover:rotate-0">
                       <img
-                        src="/images/san-sebastian.jpg"
+                        src="/images/san-sebastian.png"
                         alt="San Sebastián"
                         className="h-28 w-full rounded-2xl object-cover"
                       />
@@ -588,7 +588,7 @@ const handleAddFromModal = () => {
 
                     <div className="absolute -top-6 -right-6 w-52 rotate-2 rounded-3xl border-2 border-[#E5A93C]/50 bg-[#FFFDF8] p-2 shadow-[0_20px_44px_rgba(58,25,2,0.16)] transition-transform duration-500 hover:rotate-0">
                       <img
-                        src="/images/bubble-waffle.jpg"
+                        src="/images/bubble-waffle.png"
                         alt="Bubble Waffle"
                         className="h-24 w-full rounded-2xl object-cover"
                       />
