@@ -405,7 +405,7 @@ export const TRANSLATIONS = {
           category: 'packs',
           name: 'Pack Golden Twins',
           desc: 'Le grand pack gourmand Golden Twins pour la famille ou entre amis.',
-          image: '/images/boite-complet-2.jpg',
+          image: '/images/pack-golden-twins.jpg',
           startingPrice: 1200,
           badge: 'Best-Seller',
           hasNutellaOption: false,
@@ -418,7 +418,8 @@ export const TRANSLATIONS = {
           category: 'packs',
           name: 'Goubli Crespy',
           desc: 'Goubli croustillant aux fruits ou mksrat.',
-          image: '/images/pack-golden-twins.jpg',
+          image: null,
+          icon: '🧁',
           startingPrice: 400,
           hasNutellaOption: false,
           variants: [
@@ -892,7 +893,7 @@ export const TRANSLATIONS = {
           category: 'packs',
           name: 'باك جولدن توينز',
           desc: 'الباك العائلي الكبير من جولدن توينز.',
-          image: '/images/boite-complet-2.jpg',
+          image: '/images/pack-golden-twins.jpg',
           startingPrice: 1200,
           badge: 'الأكثر طلباً',
           hasNutellaOption: false,
@@ -905,7 +906,8 @@ export const TRANSLATIONS = {
           category: 'packs',
           name: 'غوبلي كريسبي',
           desc: 'غوبلي مقرمش بالفواكه أو المكسرات.',
-          image: '/images/pack-golden-twins.jpg',
+          image: null,
+          icon: '🧁',
           startingPrice: 400,
           hasNutellaOption: false,
           variants: [
@@ -991,3 +993,99 @@ export const TRANSLATIONS = {
     },
   },
 };
+
+export const FULL_MENU_DIRECTORY = [
+  // 1. Crêpe Moelleuse
+  { id: 'fm-cm-simple', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Simple', nameAr: 'كريب طري سامبل', price: 250, nutellaPrice: 350, image: '/images/crepes.jpg', icon: '🥞' },
+  { id: 'fm-cm-banane', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Banane', nameAr: 'كريب طري موز', price: 350, nutellaPrice: 500, image: null, icon: '🍌' },
+  { id: 'fm-cm-peche', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Pêche', nameAr: 'كريب طري خوخ', price: 350, nutellaPrice: 500, image: null, icon: '🍑' },
+  { id: 'fm-cm-ananas', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Ananas', nameAr: 'كريب طري أناناس', price: 350, nutellaPrice: 500, image: null, icon: '🍍' },
+  { id: 'fm-cm-fraise', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Fraise', nameAr: 'كريب طري فراولة', price: 350, nutellaPrice: 500, image: null, icon: '🍓' },
+  { id: 'fm-cm-poire', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Moelleuse Poire', nameAr: 'كريب طري إجاص', price: 350, nutellaPrice: 500, image: null, icon: '🍐' },
+  { id: 'fm-cm-dubai', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Dubai Moelleuse', nameAr: 'كريب دبي الطري', price: 500, nutellaPrice: 650, image: '/images/crepe-dubai-moelleuse.jpg', icon: '🍫' },
+  { id: 'fm-cm-gt', catFr: 'Crêpe Moelleuse', catAr: 'كريب طري', nameFr: 'Crêpe Golden Twins', nameAr: 'كريب جولدن توينز', price: 650, nutellaPrice: 800, image: '/images/crepe-golden-twins.png', icon: '🌟' },
+
+  // 2. Crêpe Crust / Crespy
+  { id: 'fm-cc-simple', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Simple', nameAr: 'كريسبي سامبل', price: 300, nutellaPrice: 400, image: '/images/crepe-crust.jpg', icon: '🥐' },
+  { id: 'fm-cc-banane', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Banane', nameAr: 'كريسبي موز', price: 400, nutellaPrice: 550, image: null, icon: '🍌' },
+  { id: 'fm-cc-ananas', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Ananas', nameAr: 'كريسبي أناناس', price: 400, nutellaPrice: 550, image: null, icon: '🍍' },
+  { id: 'fm-cc-peche', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Pêche', nameAr: 'كريسبي خوخ', price: 400, nutellaPrice: 550, image: null, icon: '🍑' },
+  { id: 'fm-cc-fraise', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Fraise', nameAr: 'كريسبي فراولة', price: 400, nutellaPrice: 550, image: null, icon: '🍓' },
+  { id: 'fm-cc-poire', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crespy Poire', nameAr: 'كريسبي إجاص', price: 400, nutellaPrice: 550, image: null, icon: '🍐' },
+  { id: 'fm-cc-dubai', catFr: 'Crêpe Crust / Crespy', catAr: 'كريب كراست مقرمش', nameFr: 'Crêpe Dubai Crunchy', nameAr: 'كريب دبي كرانشي', price: 500, nutellaPrice: 650, image: '/images/crepe-dubai.jpg', icon: '✨' },
+
+  // 3. Boîte Crespy
+  { id: 'fm-bc-choc', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Double Chocolat', nameAr: 'علبة دبل شوكولا', price: 650, nutellaPrice: 800, image: '/images/boite-crespy.jpg', icon: '🍫' },
+  { id: 'fm-bc-banane', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Banane', nameAr: 'علبة كريسبي موز', price: 700, nutellaPrice: 850, image: null, icon: '🍌' },
+  { id: 'fm-bc-ananas', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Ananas', nameAr: 'علبة كريسبي أناناس', price: 700, nutellaPrice: 850, image: null, icon: '🍍' },
+  { id: 'fm-bc-peche', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Pêche', nameAr: 'علبة كريسبي خوخ', price: 700, nutellaPrice: 850, image: null, icon: '🍑' },
+  { id: 'fm-bc-fraise', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Fraise', nameAr: 'علبة كريسبي فراولة', price: 700, nutellaPrice: 850, image: null, icon: '🍓' },
+  { id: 'fm-bc-poire', catFr: 'Boîte Crespy', catAr: 'علبة كريسبي', nameFr: 'Boîte Poire', nameAr: 'علبة كريسبي إجاص', price: 500, nutellaPrice: 850, image: null, icon: '🍐' },
+
+  // 4. Boîte Crunchy & Dubai
+  { id: 'fm-bcr-banane', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Crunchy Banane', nameAr: 'كرانشي موز', price: 700, nutellaPrice: 850, image: null, icon: '🍌' },
+  { id: 'fm-bcr-ananas', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Crunchy Ananas', nameAr: 'كرانشي أناناس', price: 700, nutellaPrice: 850, image: null, icon: '🍍' },
+  { id: 'fm-bcr-peche', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Crunchy Pêche', nameAr: 'كرانشي خوخ', price: 700, nutellaPrice: 850, image: null, icon: '🍑' },
+  { id: 'fm-bcr-poire', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Crunchy Poire', nameAr: 'كرانشي إجاص', price: 700, nutellaPrice: 850, image: null, icon: '🍐' },
+  { id: 'fm-bcr-fraise', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Crunchy Fraise', nameAr: 'كرانشي فراولة', price: 700, nutellaPrice: 850, image: null, icon: '🍓' },
+  { id: 'fm-dubai-crunchy', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Box Dubai Crunchy', nameAr: 'بوكس دبي كرانشي', price: 750, nutellaPrice: 900, image: '/images/dubai-crunchy.jpg', icon: '💚' },
+  { id: 'fm-dubai-mix', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Boîte Dubai Mix', nameAr: 'علبة دبي ميكس', price: 650, nutellaPrice: 800, image: '/images/box-dubai-mix.png', icon: '🍫' },
+  { id: 'fm-bueno', catFr: 'Boîte Crunchy & Dubai', catAr: 'علب كرانشي ودبي', nameFr: 'Boîte Bueno Noisette', nameAr: 'علبة بوينو بالبندق', price: 650, nutellaPrice: 800, image: '/images/boite-bueno.jpg', icon: '🌰' },
+
+  // 5. Boîte Crêpe Spaghetti
+  { id: 'fm-sp-banane', catFr: 'Boîte Crêpe Spaghetti', catAr: 'علبة كريب سباغيتي', nameFr: 'Spaghetti Banane', nameAr: 'سباغيتي موز', price: 450, nutellaPrice: 600, image: '/images/crepe-spaghetti.jpg', icon: '🍝' },
+  { id: 'fm-sp-ananas', catFr: 'Boîte Crêpe Spaghetti', catAr: 'علبة كريب سباغيتي', nameFr: 'Spaghetti Ananas', nameAr: 'سباغيتي أناناس', price: 450, nutellaPrice: 600, image: null, icon: '🍍' },
+  { id: 'fm-sp-peche', catFr: 'Boîte Crêpe Spaghetti', catAr: 'علبة كريب سباغيتي', nameFr: 'Spaghetti Pêche', nameAr: 'سباغيتي خوخ', price: 450, nutellaPrice: 600, image: null, icon: '🍑' },
+
+  // 6. Bubble Waffle & Gaufres
+  { id: 'fm-bw', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Bubble Waffle Classique', nameAr: 'بابل وافل كلاسيك', price: 600, nutellaPrice: 750, image: '/images/bubble-waffle.png', icon: '🧇' },
+  { id: 'fm-gf', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Gaufre Classique', nameAr: 'وافل كلاسيك', price: 600, nutellaPrice: 750, image: '/images/gaufres.jpg', icon: '🧇' },
+  { id: 'fm-bbw-choc', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Simple Double Choc', nameAr: 'علبة وافل دبل شوكولا', price: 550, nutellaPrice: 700, image: null, icon: '🍫' },
+  { id: 'fm-bbw-ban', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Banane', nameAr: 'علبة وافل موز', price: 600, nutellaPrice: 750, image: null, icon: '🍌' },
+  { id: 'fm-bbw-ana', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Ananas', nameAr: 'علبة وافل أناناس', price: 600, nutellaPrice: 750, image: null, icon: '🍍' },
+  { id: 'fm-bbw-pec', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Pêche', nameAr: 'علبة وافل خوخ', price: 600, nutellaPrice: 750, image: null, icon: '🍑' },
+  { id: 'fm-bbw-poi', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Poire', nameAr: 'علبة وافل إجاص', price: 600, nutellaPrice: 750, image: null, icon: '🍐' },
+  { id: 'fm-bbw-fra', catFr: 'Bubble Waffle & Gaufres', catAr: 'بابل وافل والوافل', nameFr: 'Boîte Waffle Fraise', nameAr: 'علبة وافل فراولة', price: 600, nutellaPrice: 750, image: null, icon: '🍓' },
+
+  // 7. Pancakes
+  { id: 'fm-pk-simple', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Simple / Double Choc', nameAr: 'بانكيك سامبل / دبل شوكولا', price: 500, nutellaPrice: 650, image: '/images/pancakes.jpg', icon: '🥞' },
+  { id: 'fm-pk-banane', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Banane', nameAr: 'بانكيك موز', price: 550, nutellaPrice: 700, image: null, icon: '🍌' },
+  { id: 'fm-pk-fraise', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Fraise', nameAr: 'بانكيك فراولة', price: 550, nutellaPrice: 700, image: null, icon: '🍓' },
+  { id: 'fm-pk-ananas', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Ananas', nameAr: 'بانكيك أناناس', price: 550, nutellaPrice: 700, image: null, icon: '🍍' },
+  { id: 'fm-pk-poire', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Poire', nameAr: 'بانكيك إجاص', price: 550, nutellaPrice: 700, image: null, icon: '🍐' },
+  { id: 'fm-pk-peche', catFr: 'Pancakes', catAr: 'بانكيك', nameFr: 'Pancake Pêche', nameAr: 'بانكيك خوخ', price: 550, nutellaPrice: 700, image: null, icon: '🍑' },
+
+  // 8. San Sebastián & Pâtisseries
+  { id: 'fm-ss', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'San Sebastián', nameAr: 'سان سيباستيان', price: 650, nutellaPrice: 800, image: '/images/san-sebastian.png', icon: '🍰' },
+  { id: 'fm-ck-choc', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Chocolat', nameAr: 'تشيز كيك شوكولا', price: 350, image: '/images/cheesecake.jpg', icon: '🍫' },
+  { id: 'fm-ck-fraise', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Fraise', nameAr: 'تشيز كيك فراولة', price: 350, image: null, icon: '🍓' },
+  { id: 'fm-ck-lotus', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Lotus', nameAr: 'تشيز كيك لوتس', price: 350, image: null, icon: '🍪' },
+  { id: 'fm-ck-oreo', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Oreo', nameAr: 'تشيز كيك أوريو', price: 350, image: null, icon: '🖤' },
+  { id: 'fm-ck-pistache', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Pistache', nameAr: 'تشيز كيك فستق', price: 350, image: null, icon: '💚' },
+  { id: 'fm-ck-citron', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Cheesecake Citron', nameAr: 'تشيز كيك ليمون', price: 350, image: null, icon: '🍋' },
+  { id: 'fm-tm-choc', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Tiramisu Chocolat', nameAr: 'تيراميسو شوكولا', price: 350, image: '/images/tiramisu-flan.jpg', icon: '☕' },
+  { id: 'fm-tm-mouk', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Tiramisu Moukassirat', nameAr: 'تيراميسو مكسرات', price: 350, image: null, icon: '🌰' },
+  { id: 'fm-tm-fraise', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Tiramisu Fraise', nameAr: 'تيراميسو فراولة', price: 350, image: null, icon: '🍓' },
+  { id: 'fm-flan', catFr: 'San Sebastián & Pâtisseries', catAr: 'سان سيباستيان والحلويات', nameFr: 'Flan Venezuela', nameAr: 'فلان فينيزويلا', price: 550, image: '/images/flan-venezuela.jpg', icon: '🍮' },
+
+  // 9. Box Golden Twins & Goublis
+  { id: 'fm-kounafa', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Gobelet Kounafa Fraise', nameAr: 'غوبلي كنافة فراولة', price: 500, image: '/images/gobelet-kounafa.jpg', icon: '🍓' },
+  { id: 'fm-box1', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Boîte Golden Twins Complet 1', nameAr: 'بوكس جولدن توينز كومبلي 1', price: 1000, image: '/images/boite-complet.jpg', icon: '🎁' },
+  { id: 'fm-box2', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Boîte Golden Twins Complet 2', nameAr: 'بوكس جولدن توينز كومبلي 2', price: 1000, image: '/images/boite-complet-2.jpg', icon: '🎁' },
+  { id: 'fm-pack', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Pack Golden Twins', nameAr: 'باك جولدن توينز', price: 1200, image: '/images/pack-golden-twins.jpg', icon: '👑' },
+  { id: 'fm-gb-fruit', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Goubli Crespy Fruit', nameAr: 'غوبلي كريسبي فواكه', price: 400, image: null, icon: '🧁' },
+  { id: 'fm-gb-mouk', catFr: 'Box Golden Twins & Goublis', catAr: 'بوكس جولدن توينز وغوبلي', nameFr: 'Goubli Moukassirat', nameAr: 'غوبلي مكسرات', price: 400, image: null, icon: '🌰' },
+
+  // 10. Jus & Milkshakes
+  { id: 'fm-jus', catFr: 'Jus & Milkshakes', catAr: 'العصائر والميلك شيك', nameFr: 'Jus Pressé', nameAr: 'عصير طبيعي طازج', price: null, image: '/images/drinks-milkshake.jpg', icon: '🍊' },
+  { id: 'fm-ms-fraise', catFr: 'Jus & Milkshakes', catAr: 'العصائر والميلك شيك', nameFr: 'Milkshake Fraise', nameAr: 'ميلك شيك فراولة', price: null, image: null, icon: '🍓' },
+  { id: 'fm-ms-banane', catFr: 'Jus & Milkshakes', catAr: 'العصائر والميلك شيك', nameFr: 'Milkshake Banane', nameAr: 'ميلك شيك موز', price: null, image: null, icon: '🍌' },
+  { id: 'fm-cocktail', catFr: 'Jus & Milkshakes', catAr: 'العصائر والميلك شيك', nameFr: 'Cocktail de Fruits', nameAr: 'كوكتيل فواكه', price: null, image: null, icon: '🍹' },
+  { id: 'fm-saison', catFr: 'Jus & Milkshakes', catAr: 'العصائر والميلك شيك', nameFr: 'Fruits de Saison', nameAr: 'فواكه الموسم', price: null, image: null, icon: '🍉' },
+
+  // 11. Suppléments
+  { id: 'fm-sup-mouk', catFr: 'Suppléments', catAr: 'الإضافات', nameFr: 'Supplément Moukassirat', nameAr: 'إضافة مكسرات', price: 100, image: null, icon: '🌰' },
+  { id: 'fm-sup-fruit', catFr: 'Suppléments', catAr: 'الإضافات', nameFr: 'Supplément Double Fruit', nameAr: 'إضافة فواكه مضاعفة', price: 100, image: null, icon: '🍓' },
+  { id: 'fm-sup-oreo', catFr: 'Suppléments', catAr: 'الإضافات', nameFr: 'Supplément Oreo', nameAr: 'إضافة أوريو', price: 100, image: null, icon: '🍪' },
+  { id: 'fm-sup-box', catFr: 'Suppléments', catAr: 'الإضافات', nameFr: 'Moukassirat (Boîtes Crespy / Crunchy)', nameAr: 'مكسرات (لعلب كريسبي / كرانشي)', price: 150, image: null, icon: '🥜' },
+];

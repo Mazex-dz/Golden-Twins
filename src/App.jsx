@@ -20,8 +20,10 @@ import {
   Phone,
   Truck,
   Copy,
+  Search,
+  BookOpen,
 } from 'lucide-react';
-import { BRAND, TRANSLATIONS } from './data/content';
+import { BRAND, TRANSLATIONS, FULL_MENU_DIRECTORY } from './data/content';
 
 const SPRING_UI = { type: 'spring', stiffness: 420, damping: 34 };
 const SPRING_DRAWER = { type: 'spring', stiffness: 360, damping: 36 };
@@ -48,6 +50,20 @@ export default function App() {
   const [customerAddress, setCustomerAddress] = useState('');
   const [orderNote, setOrderNote] = useState('');
   const [igModalOpen, setIgModalOpen] = useState(false);
+  const [isFullMenuOpen, setIsFullMenuOpen] = useState(false);
+  const [menuSearch, setMenuSearch] = useState('');
+
+  const filteredFullDirectory = useMemo(() => {
+    const q = menuSearch.trim().toLowerCase();
+    if (!q) return FULL_MENU_DIRECTORY;
+    return FULL_MENU_DIRECTORY.filter(
+      (item) =>
+        item.nameFr.toLowerCase().includes(q) ||
+        item.nameAr.toLowerCase().includes(q) ||
+        item.catFr.toLowerCase().includes(q) ||
+        item.catAr.toLowerCase().includes(q)
+    );
+  }, [menuSearch]);
 
   // Customizer state
   const [selectedBase, setSelectedBase] = useState('crepe-m');
@@ -749,13 +765,22 @@ const handleAddFromModal = () => {
                       onClick={() => handleItemClick(item)}
                       className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#E5A93C]/35 bg-[#FFFDF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(58,25,2,0.12)]"
                     >
-                      {/* Raw Product Image */}
-                      <div className="relative h-64 overflow-hidden bg-[#FAF2E3]">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
+                      {/* Raw Product Image or Cute Icon */}
+                      <div className="relative h-64 overflow-hidden bg-gradient-to-br from-[#FAF2E3] to-[#F5E9D6]">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 transition-transform duration-500 group-hover:scale-105">
+                            <span className="text-6xl drop-shadow-sm">{item.icon || '🧁'}</span>
+                            <span className="rounded-full bg-[#FFFDF8]/80 px-3 py-1 text-[11px] font-bold text-[#7A4918]">
+                              {item.name}
+                            </span>
+                          </div>
+                        )}
                         {item.badge && (
                           <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
                             <Flame className="h-3 w-3 text-[#E5A93C]" strokeWidth={1.8} />
@@ -835,12 +860,18 @@ const handleAddFromModal = () => {
                     <X className="h-5 w-5" />
                   </button>
 
-                  <div className="relative mb-5 h-48 overflow-hidden rounded-2xl bg-[#FAF2E3] sm:h-56">
-                    <img
-                      src={selectedItem.image}
-                      alt={selectedItem.name}
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="relative mb-5 h-48 overflow-hidden rounded-2xl bg-gradient-to-br from-[#FAF2E3] to-[#F5E9D6] sm:h-56">
+                    {selectedItem.image ? (
+                      <img
+                        src={selectedItem.image}
+                        alt={selectedItem.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2">
+                        <span className="text-7xl drop-shadow-sm">{selectedItem.icon || '🧁'}</span>
+                      </div>
+                    )}
                     {selectedItem.badge && (
                       <span className="absolute bottom-3 left-3 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
                         {selectedItem.badge}
@@ -1624,6 +1655,199 @@ const handleAddFromModal = () => {
                   </span>
                 </button>
               </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Floating Side Button: Full Bilingual Menu + Search */}
+        <button
+          onClick={() => setIsFullMenuOpen(true)}
+          className="btn-tactile fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-s-2xl border-2 border-e-0 border-[#E5A93C] bg-[#3A1902] px-2.5 py-4 text-[#FCE092] shadow-[0_12px_32px_rgba(58,25,2,0.35)] hover:bg-[#4F2304] sm:px-3 sm:py-5"
+          aria-label="Full Menu Search"
+        >
+          <BookOpen className="h-5 w-5 text-[#E5A93C]" strokeWidth={2} />
+          <span className="[writing-mode:vertical-rl] rotate-180 text-[11px] font-extrabold tracking-wider uppercase">
+            {isRtl ? 'كل القائمة • بحث' : 'Menu Complet'}
+          </span>
+        </button>
+
+        {/* Full Bilingual Menu Search Drawer */}
+        <AnimatePresence>
+          {isFullMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs"
+              onClick={() => setIsFullMenuOpen(false)}
+            >
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={SPRING_DRAWER}
+                onClick={(e) => e.stopPropagation()}
+                className="flex h-full w-full max-w-xl flex-col border-s-2 border-[#E5A93C] bg-[#FFFDF8] shadow-2xl"
+              >
+                {/* Header + Search Bar */}
+                <div className="border-b border-[#E5A93C]/35 bg-[#FAF2E3]/70 p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3A1902] text-[#FCE092] ring-1 ring-[#E5A93C]">
+                        <BookOpen className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-[#3A1902] sm:text-xl">
+                          {isRtl ? 'القائمة الكاملة (عربي / فرنسي)' : 'Carte Complète (FR / AR)'}
+                        </h3>
+                        <p className="text-[11px] font-semibold text-[#7A4918]">
+                          {isRtl
+                            ? `${filteredFullDirectory.length} منتج متاح`
+                            : `${filteredFullDirectory.length} articles disponibles`}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setIsFullMenuOpen(false)}
+                      className="btn-tactile rounded-full p-2 text-[#3A1902] hover:bg-[#FFFDF8]"
+                      aria-label="Close full menu"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  {/* Live Search Input */}
+                  <div className="relative mt-4">
+                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9A5B13]" />
+                    <input
+                      type="text"
+                      value={menuSearch}
+                      onChange={(e) => setMenuSearch(e.target.value)}
+                      placeholder={
+                        isRtl
+                          ? 'ابحث بالعربية أو الفرنسية (مثال: كريب، fraise، دبي...)'
+                          : 'Rechercher en FR ou AR (ex: Crêpe, fraise, كريب...)'
+                      }
+                      className="w-full rounded-full border-2 border-[#E5A93C]/50 bg-[#FFFDF8] py-2.5 ps-10 pe-9 text-xs font-semibold text-[#3A1902] outline-none placeholder:text-[#9A5B13]/60 focus:border-[#3A1902]"
+                    />
+                    {menuSearch && (
+                      <button
+                        onClick={() => setMenuSearch('')}
+                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[#7A4918] hover:bg-[#FAF2E3]"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* All Items List (FR + AR + Price + Photo or Mini Cutie Icon) */}
+                <div className="flex-1 space-y-2.5 overflow-y-auto p-4 sm:p-5">
+                  {filteredFullDirectory.length === 0 ? (
+                    <div className="py-16 text-center text-sm font-semibold text-[#7A4918]">
+                      {isRtl ? 'لا توجد نتائج مطابقة لبحثك.' : 'Aucun produit trouvé pour cette recherche.'}
+                    </div>
+                  ) : (
+                    filteredFullDirectory.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center gap-3 rounded-2xl border border-[#E5A93C]/35 bg-[#FFFDF8] p-3 transition-shadow hover:shadow-[0_8px_20px_rgba(58,25,2,0.07)]"
+                      >
+                        {/* Real Photo Thumbnail OR Cute Mini Food Icon */}
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.nameFr}
+                            className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-[#E5A93C]/40"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FAF2E3] to-[#F5E9D6] text-2xl ring-1 ring-[#E5A93C]/40">
+                            <span role="img" aria-hidden="true">
+                              {item.icon || '🍰'}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Bilingual Names + Category */}
+                        <div className="min-w-0 flex-1">
+                          <span className="inline-block rounded-full bg-[#FAF2E3] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#9A5B13]">
+                            {item.catFr} • {item.catAr}
+                          </span>
+                          <p className="mt-1 truncate text-xs font-extrabold text-[#3A1902] sm:text-sm">
+                            {item.nameFr}
+                          </p>
+                          <p className="truncate text-xs font-bold text-[#7A4918]">
+                            {item.nameAr}
+                          </p>
+                        </div>
+
+                        {/* Price & Quick Add Buttons */}
+                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                          {item.nutellaPrice ? (
+                            <>
+                              <button
+                                onClick={() =>
+                                  addToCart({
+                                    id: `${item.id}-simple`,
+                                    name: `${isRtl ? item.nameAr : item.nameFr} (${t.menu.simpleLabel})`,
+                                    price: item.price,
+                                    image: item.image || '/images/logo.jpg',
+                                  })
+                                }
+                                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#E5A93C]/60 bg-[#FAF2E3] px-2.5 py-1 text-[11px] font-bold text-[#3A1902] hover:bg-[#F5E9D6]"
+                              >
+                                <span className="text-[10px] text-[#7A4918]">{t.menu.simpleLabel}</span>
+                                <span className="tabular-nums font-extrabold text-[#B57316]">
+                                  {item.price} {t.menu.currency}
+                                </span>
+                                <Plus className="h-3 w-3" />
+                              </button>
+                              <button
+                                onClick={() =>
+                                  addToCart({
+                                    id: `${item.id}-nutella`,
+                                    name: `${isRtl ? item.nameAr : item.nameFr} (${t.menu.nutellaLabel})`,
+                                    price: item.nutellaPrice,
+                                    image: item.image || '/images/logo.jpg',
+                                  })
+                                }
+                                className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-[#3A1902] px-2.5 py-1 text-[11px] font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C]/70 hover:bg-[#4F2304]"
+                              >
+                                <span className="text-[10px] text-[#F5E9D6]">{t.menu.nutellaLabel}</span>
+                                <span className="tabular-nums font-extrabold text-[#FCE092]">
+                                  {item.nutellaPrice} {t.menu.currency}
+                                </span>
+                                <Plus className="h-3 w-3 text-[#FCE092]" />
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              onClick={() =>
+                                addToCart({
+                                  id: item.id,
+                                  name: isRtl ? item.nameAr : item.nameFr,
+                                  price: item.price,
+                                  image: item.image || '/images/logo.jpg',
+                                })
+                              }
+                              className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-[#3A1902] px-3 py-1.5 text-[11px] font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C]/70 hover:bg-[#4F2304]"
+                            >
+                              <span className="tabular-nums font-extrabold text-[#FCE092]">
+                                {item.price !== null && item.price !== undefined
+                                  ? `${item.price} ${t.menu.currency}`
+                                  : t.menu.priceOnSite}
+                              </span>
+                              <Plus className="h-3 w-3 text-[#FCE092]" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </motion.aside>
             </motion.div>
           )}
         </AnimatePresence>
