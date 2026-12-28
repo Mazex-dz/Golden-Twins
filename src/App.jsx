@@ -54,12 +54,16 @@ export default function App() {
   const [selectedSauce, setSelectedSauce] = useState('mordjene');
   const [selectedToppings, setSelectedToppings] = useState(['moukassirat']);
 
-/* Item detail modal (image → additions → add to cart) */
+/* Item detail modal (raw product image → variants → sauce → additions → add to cart) */
 const [selectedItem, setSelectedItem] = useState(null);
+const [selectedVariant, setSelectedVariant] = useState(null);
+const [selectedModalSauce, setSelectedModalSauce] = useState('mordjene');
 const [itemAdditions, setItemAdditions] = useState([]);
 
 const handleItemClick = (item) => {
   setSelectedItem(item);
+  setSelectedVariant(item.variants && item.variants.length > 0 ? item.variants[0] : null);
+  setSelectedModalSauce('mordjene');
   setItemAdditions([]);
 };
 
@@ -72,19 +76,44 @@ const handleAdditionToggle = (supId) => {
 
 const isAdditionActive = (supId) => itemAdditions.includes(supId);
 
+const getModalBasePrice = () => {
+  if (!selectedItem) return 0;
+  if (selectedVariant) {
+    if (selectedItem.hasNutellaOption && selectedModalSauce === 'nutella' && selectedVariant.nutellaPrice) {
+      return selectedVariant.nutellaPrice;
+    }
+    return selectedVariant.price;
+  }
+  return selectedItem.startingPrice ?? null;
+};
+
 const handleAddFromModal = () => {
   if (!selectedItem) return;
   const sups = t.menu.supplements.filter((s) => itemAdditions.includes(s.id));
   const supsTotal = sups.reduce((sum, s) => sum + s.price, 0);
-  const unitPrice = (selectedItem.price || 0) + supsTotal;
+  const basePrice = getModalBasePrice();
+  const unitPrice = basePrice !== null && basePrice !== undefined ? basePrice + supsTotal : null;
+
+  let itemName = selectedItem.name;
+  if (selectedVariant && selectedVariant.name !== selectedItem.name) {
+    itemName = `${selectedItem.name} - ${selectedVariant.name}`;
+  }
+  if (selectedItem.hasNutellaOption) {
+    const sauceLabel = selectedModalSauce === 'nutella' ? t.menu.nutellaLabel : t.menu.simpleLabel;
+    itemName = `${itemName} (${sauceLabel})`;
+  }
+
+  const cartItemId = `${selectedItem.id}-${selectedVariant?.id || 'base'}-${selectedItem.hasNutellaOption ? selectedModalSauce : 'std'}-${[...itemAdditions].sort().join('-')}`;
+
   addToCart({
-    id: `${selectedItem.id}-modal-${Date.now()}`,
-    name: selectedItem.name,
-    price: unitPrice,
+    id: cartItemId,
+    name: itemName,
+    price: basePrice,
     image: selectedItem.image,
     itemSupplements: sups,
   });
   setSelectedItem(null);
+  setSelectedVariant(null);
   setItemAdditions([]);
 };
 
@@ -706,58 +735,80 @@ const handleAddFromModal = () => {
                 </div>
               </div>
 
-              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredMenu.map((item) => (
-                  <article
-                    key={item.id}
-                    className="group relative rounded-2xl overflow-hidden border border-[#E5A93C]/30 bg-[#FFFDF8] shadow-sm hover:shadow-[0_20px_40px_rgba(58,25,2,0.10)] transition-all duration-300"
-                    onClick={() => handleItemClick(item)}
-                  >
-                    {/* Item Image */}
-                    <div className="relative h-64 overflow-hidden bg-[#FAF2E3]">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      {item.badge && (
-                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
-                          <Flame className="h-3 w-3 text-[#E5A93C]" strokeWidth={1.8} />
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
+              <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredMenu.map((item) => {
+                  const hasMultipleVariants = item.variants && item.variants.length > 1;
+                  const displayPrice =
+                    item.startingPrice !== null && item.startingPrice !== undefined
+                      ? `${hasMultipleVariants ? (isRtl ? 'ابتداءً من ' : 'Dès ') : ''}${item.startingPrice} ${t.menu.currency}`
+                      : t.menu.priceOnSite;
 
-                    <div className="p-5">
-                      <div className="flex items-start justify-between gap-2">
+                  return (
+                    <article
+                      key={item.id}
+                      onClick={() => handleItemClick(item)}
+                      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#E5A93C]/35 bg-[#FFFDF8] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(58,25,2,0.12)]"
+                    >
+                      {/* Raw Product Image */}
+                      <div className="relative h-64 overflow-hidden bg-[#FAF2E3]">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {item.badge && (
+                          <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
+                            <Flame className="h-3 w-3 text-[#E5A93C]" strokeWidth={1.8} />
+                            {item.badge}
+                          </span>
+                        )}
+                        <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-[#FFFDF8]/95 px-3 py-1 text-[11px] font-extrabold text-[#3A1902] shadow-md backdrop-blur-xs">
+                          <Plus className="h-3 w-3 text-[#B57316]" strokeWidth={2.5} />
+                          <span>{hasMultipleVariants ? (isRtl ? 'اختر النكهة' : 'Choisir goût') : (isRtl ? 'تخصيص' : 'Options')}</span>
+                        </span>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                         <div>
-                          <h3 className="font-display text-xl font-bold text-[#3A1902] leading-snug">
-                            {item.name}
-                          </h3>
-                          <p className="mt-1 text-xs text-[#573114] leading-relaxed">
+                          <div className="flex items-start justify-between gap-3">
+                            <h3 className="font-display text-xl font-bold leading-snug text-[#3A1902] sm:text-2xl">
+                              {item.name}
+                            </h3>
+                            <span className="tabular-nums shrink-0 rounded-full bg-[#FAF2E3] px-3 py-1 text-xs font-extrabold text-[#B57316] ring-1 ring-[#E5A93C]/40">
+                              {displayPrice}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-xs leading-relaxed text-[#573114] sm:text-sm">
                             {item.desc}
                           </p>
                         </div>
-                        <div className="text-right">
-                          {item.price !== null && item.price !== undefined ? (
-                            <span className="tabular-nums font-extrabold text-[#B57316] text-lg">
-                              {item.price} {t.menu.currency}
-                            </span>
-                          ) : (
-                            <span className="tabular-nums font-extrabold text-[#B57316] text-sm">
-                              {t.menu.priceOnSite}
-                            </span>
-                          )}
-                        </div>
+
+                        {hasMultipleVariants && (
+                          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#E5A93C]/20 pt-3">
+                            {item.variants.slice(0, 4).map((v) => (
+                              <span
+                                key={v.id}
+                                className="rounded-full bg-[#FAF2E3]/80 px-2.5 py-0.5 text-[10px] font-bold text-[#7A4918]"
+                              >
+                                {v.name}
+                              </span>
+                            ))}
+                            {item.variants.length > 4 && (
+                              <span className="rounded-full bg-[#E5A93C]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#3A1902]">
+                                +{item.variants.length - 4}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           </section>
 
-          {/* Item Detail Modal: Additions + Add to Cart */}
+          {/* Item Detail Modal: Variants -> Sauce -> Additions -> Add to Cart */}
           <AnimatePresence>
             {selectedItem && (
               <motion.div
@@ -765,86 +816,173 @@ const handleAddFromModal = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+                className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-4"
                 onClick={() => setSelectedItem(null)}
               >
                 <motion.div
-                  initial={{ scale: 0.92, opacity: 0, y: 20 }}
+                  initial={{ scale: 0.95, opacity: 0, y: 24 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
-                  exit={{ scale: 0.92, opacity: 0, y: 20 }}
+                  exit={{ scale: 0.95, opacity: 0, y: 24 }}
                   transition={SPRING_UI}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative w-full max-w-md rounded-[2rem] border-2 border-[#E5A93C] bg-[#FFFDF8] p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                  className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] border-2 border-[#E5A93C] bg-[#FFFDF8] p-5 shadow-[0_24px_64px_rgba(0,0,0,0.45)] sm:rounded-[2rem] sm:p-7"
                 >
                   <button
                     onClick={() => setSelectedItem(null)}
-                    className="absolute top-4 right-4 rounded-full p-2 text-[#3A1902] hover:bg-[#FAF2E3]"
+                    className="btn-tactile absolute top-4 right-4 z-10 rounded-full bg-[#FFFDF8]/90 p-2 text-[#3A1902] shadow-sm hover:bg-[#FAF2E3]"
                     aria-label="Close"
                   >
                     <X className="h-5 w-5" />
                   </button>
 
-                  <div className="relative h-56 overflow-hidden rounded-xl bg-[#FAF2E3] mb-6">
+                  <div className="relative mb-5 h-48 overflow-hidden rounded-2xl bg-[#FAF2E3] sm:h-56">
                     <img
                       src={selectedItem.image}
                       alt={selectedItem.name}
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute bottom-3 left-3 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
-                      {selectedItem.badge || (isRtl ? 'مختار' : 'Sélection')}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-2xl font-bold text-[#3A1902] text-center mb-1">
-                    {selectedItem.name}
-                  </h3>
-                  <div className="mb-6 text-center">
-                    {selectedItem.price !== null && selectedItem.price !== undefined ? (
-                      <span className="tabular-nums font-extrabold text-[#B57316] text-xl">
-                        {selectedItem.price} {t.menu.currency}
-                      </span>
-                    ) : (
-                      <span className="tabular-nums font-extrabold text-[#B57316] text-sm">
-                        {t.menu.priceOnSite}
+                    {selectedItem.badge && (
+                      <span className="absolute bottom-3 left-3 rounded-full border border-[#E5A93C]/50 bg-[#3A1902]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FCE092] backdrop-blur-sm">
+                        {selectedItem.badge}
                       </span>
                     )}
                   </div>
 
-                  {/* Additions / suppléments */}
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
-                      {isRtl ? 'إضافات' : 'Additions'}
-                    </h4>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {t.menu.supplements.map((sup) => (
-                        <button
-                          key={sup.id}
-                          onClick={() => handleAdditionToggle(sup.id)}
-                          className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition-all ${
-                            isAdditionActive(sup.id)
-                              ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] shadow-[0_0_0_3px_rgba(229,169,60,0.2)]'
-                              : 'border-[#E5A93C]/30 bg-[#FAF2E3]/40 text-[#3A1902] hover:border-[#E5A93C]/60'
-                          }`}
-                        >
-                          <span>{sup.name}</span>
-                          <span className="ml-auto tabular-nums text-[#B57316]">
-                            +{sup.price} {t.menu.currency}
-                          </span>
-                          {isAdditionActive(sup.id) && (
-                            <Check className="h-3 w-3 text-[#FCE092]" strokeWidth={2.5} />
-                          )}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="mb-5">
+                    <h3 className="font-display text-2xl font-bold text-[#3A1902]">
+                      {selectedItem.name}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#573114]">{selectedItem.desc}</p>
                   </div>
 
-                  <button
-                    onClick={handleAddFromModal}
-                    className="btn-tactile flex w-full items-center justify-center gap-2 rounded-full bg-[#3A1902] px-5 py-3.5 text-sm font-bold text-[#FFFDF8] ring-1 ring-[#E5A93C] hover:bg-[#4F2304]"
-                  >
-                    <Plus className="h-4 w-4 text-[#FCE092]" strokeWidth={1.8} />
-                    <span>{t.menu.addToCart}</span>
-                  </button>
+                  {/* Step 1: Flavors / Variants */}
+                  {selectedItem.variants && selectedItem.variants.length > 1 && (
+                    <div className="mb-5 space-y-2.5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
+                        {t.menu.selectOptionLabel}
+                      </h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        {selectedItem.variants.map((v) => {
+                          const active = selectedVariant?.id === v.id;
+                          const vPrice =
+                            selectedItem.hasNutellaOption && selectedModalSauce === 'nutella' && v.nutellaPrice
+                              ? v.nutellaPrice
+                              : v.price;
+                          return (
+                            <button
+                              key={v.id}
+                              onClick={() => setSelectedVariant(v)}
+                              className={`btn-tactile flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${
+                                active
+                                  ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] ring-2 ring-[#E5A93C]/30'
+                                  : 'border-[#E5A93C]/35 bg-[#FAF2E3]/50 text-[#3A1902] hover:border-[#E5A93C]'
+                              }`}
+                            >
+                              <span className="truncate">{v.name}</span>
+                              <span className={`tabular-nums shrink-0 font-extrabold ${active ? 'text-[#FCE092]' : 'text-[#B57316]'}`}>
+                                {vPrice !== null && vPrice !== undefined
+                                  ? `${vPrice} ${t.menu.currency}`
+                                  : t.menu.priceOnSite}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 2: Sauce Type (El Mordjene vs Nutella) */}
+                  {selectedItem.hasNutellaOption && selectedVariant && (
+                    <div className="mb-5 space-y-2.5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
+                        {t.menu.selectSauceLabel}
+                      </h4>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          onClick={() => setSelectedModalSauce('mordjene')}
+                          className={`btn-tactile flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-all ${
+                            selectedModalSauce === 'mordjene'
+                              ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] ring-2 ring-[#E5A93C]/30'
+                              : 'border-[#E5A93C]/35 bg-[#FAF2E3]/50 text-[#3A1902] hover:border-[#E5A93C]'
+                          }`}
+                        >
+                          <span>{t.menu.simpleLabel}</span>
+                          <span className={`tabular-nums font-extrabold ${selectedModalSauce === 'mordjene' ? 'text-[#FCE092]' : 'text-[#B57316]'}`}>
+                            {selectedVariant.price} {t.menu.currency}
+                          </span>
+                        </button>
+                        <button
+                          onClick={() => setSelectedModalSauce('nutella')}
+                          className={`btn-tactile flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-all ${
+                            selectedModalSauce === 'nutella'
+                              ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] ring-2 ring-[#E5A93C]/30'
+                              : 'border-[#E5A93C]/35 bg-[#FAF2E3]/50 text-[#3A1902] hover:border-[#E5A93C]'
+                          }`}
+                        >
+                          <span>{t.menu.nutellaLabel}</span>
+                          <span className={`tabular-nums font-extrabold ${selectedModalSauce === 'nutella' ? 'text-[#FCE092]' : 'text-[#B57316]'}`}>
+                            {selectedVariant.nutellaPrice} {t.menu.currency}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 3: Suppléments / Additions */}
+                  {selectedItem.category !== 'drinks' && (
+                    <div className="mb-6 space-y-2.5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A5B13]">
+                        {t.menu.supplementsTitle}
+                      </h4>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {t.menu.supplements.map((sup) => {
+                          const active = isAdditionActive(sup.id);
+                          return (
+                            <button
+                              key={sup.id}
+                              onClick={() => handleAdditionToggle(sup.id)}
+                              className={`btn-tactile flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${
+                                active
+                                  ? 'border-[#E5A93C] bg-[#3A1902] text-[#FFFDF8] ring-2 ring-[#E5A93C]/30'
+                                  : 'border-[#E5A93C]/35 bg-[#FAF2E3]/50 text-[#3A1902] hover:border-[#E5A93C]'
+                              }`}
+                            >
+                              <span className="truncate">{sup.name}</span>
+                              <span className={`ml-auto tabular-nums shrink-0 font-extrabold ${active ? 'text-[#FCE092]' : 'text-[#B57316]'}`}>
+                                +{sup.price} {t.menu.currency}
+                              </span>
+                              {active && (
+                                <Check className="h-3.5 w-3.5 shrink-0 text-[#FCE092]" strokeWidth={2.5} />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Add to Cart Button with Live Total */}
+                  {(() => {
+                    const baseP = getModalBasePrice();
+                    const supsP = t.menu.supplements
+                      .filter((s) => itemAdditions.includes(s.id))
+                      .reduce((sum, s) => sum + s.price, 0);
+                    const finalP = baseP !== null && baseP !== undefined ? baseP + supsP : null;
+                    return (
+                      <button
+                        onClick={handleAddFromModal}
+                        className="btn-tactile flex w-full items-center justify-between rounded-full bg-[#3A1902] px-6 py-3.5 text-sm font-bold text-[#FFFDF8] ring-2 ring-[#E5A93C] hover:bg-[#4F2304]"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Plus className="h-4 w-4 text-[#FCE092]" strokeWidth={2} />
+                          <span>{t.menu.addToCart}</span>
+                        </span>
+                        <span className="tabular-nums font-extrabold text-[#FCE092]">
+                          {finalP !== null ? `${finalP} ${t.menu.currency}` : t.menu.priceOnSite}
+                        </span>
+                      </button>
+                    );
+                  })()}
                 </motion.div>
               </motion.div>
             )}
